@@ -1,0 +1,37 @@
+# Secrets — NEVER commit. Use .env.example as the template.
+.env
+.env.*
+!.env.example
+
+# Local data: imagery cache, downloads, trained models, databases
+data/
+*.db
+*.duckdb
+*.duckdb.wal
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Notebooks
+.ipynb_checkpoints/
+notebooks/.virtual_documents/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs & runtime
+nohup.out
+*.log

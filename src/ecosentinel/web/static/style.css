@@ -1,0 +1,254 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#sidebar {
+  width: 330px;
+  min-width: 330px;
+  background: #11241c;
+  color: #e8f5e9;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+#sidebar h1 { font-size: 1.5rem; }
+.subtitle { font-size: 0.85rem; color: #a5d6a7; }
+
+.control-group { display: flex; flex-direction: column; gap: 6px; }
+
+label { font-size: 0.8rem; color: #a5d6a7; font-weight: 600; }
+
+input[type="date"], select {
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #2e7d32;
+  background: #1b3a2c;
+  color: #e8f5e9;
+  font-size: 0.9rem;
+}
+
+input[type="range"] { accent-color: #4caf50; }
+
+button {
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+button.primary { background: #4caf50; color: white; }
+button.primary:hover { background: #43a047; }
+button.primary:disabled { background: #555; cursor: wait; }
+
+button.tl { background: #7b1fa2; }
+button.tl:hover { background: #6a1b9a; }
+
+.tl-buttons { display: flex; gap: 8px; }
+.tl-buttons button { flex: 1; background: #37474f; color: #eee; }
+.tl-buttons button:hover { background: #455a64; }
+#playBtn { background: #7b1fa2 !important; color: white; }
+#playBtn:hover { background: #6a1b9a !important; }
+
+#clearBtn { background: #37474f; color: #eee; margin-top: 6px; }
+#clearBtn:hover { background: #455a64; }
+
+#aoiBadge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #3e2723;
+  border: 1px solid #ff5722;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  color: #ffab91;
+}
+
+#aoiBadge button {
+  background: #ff5722;
+  color: white;
+  padding: 3px 8px;
+  font-size: 0.72rem;
+}
+#aoiBadge button:hover { background: #e64a19; }
+
+#status {
+  font-size: 0.85rem;
+  color: #ffcc80;
+  min-height: 1.2em;
+}
+
+#sceneList { display: flex; flex-direction: column; gap: 8px; }
+
+.scene-card {
+  background: #1b3a2c;
+  border: 1px solid #2e7d32;
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.scene-card .meta { font-size: 0.82rem; }
+.scene-card .meta .date { font-weight: 700; }
+.scene-card .meta .cloud { color: #90caf9; }
+.scene-card .meta .id { color: #777; font-size: 0.68rem; word-break: break-all; }
+
+.scene-card button {
+  background: #1976d2;
+  color: white;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.scene-card button:hover { background: #1565c0; }
+.scene-card button:disabled { background: #555; cursor: wait; }
+
+button.an { background: #00796b; font-size: 0.85rem; }
+button.an:hover { background: #00695c; }
+
+#analysisPanel {
+  background: #1b3a2c;
+  border: 1px solid #2e7d32;
+  border-radius: 8px;
+  padding: 10px;
+}
+#analysisPanel summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+#analysisPanel .control-group { margin-top: 10px; }
+
+#analysisResult {
+  margin-top: 10px;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #c8e6c9;
+  background: #11241c;
+  border-radius: 6px;
+  padding: 8px;
+}
+#analysisResult:empty { display: none; }
+
+.upload-label {
+  display: block;
+  text-align: center;
+  background: #1b3a2c;
+  border: 1px dashed #4caf50;
+  border-radius: 6px;
+  padding: 8px;
+  font-size: 0.8rem;
+  color: #a5d6a7;
+  cursor: pointer;
+}
+.upload-label:hover { background: #234534; }
+
+#aoiBadge button { margin-left: 4px; }
+
+#indexTifBtn, #changeTifBtn, #tsCsvBtn {
+  background: #37474f; color: #eee; font-size: 0.8rem; padding: 7px;
+}
+#indexTifBtn:hover, #changeTifBtn:hover, #tsCsvBtn:hover { background: #455a64; }
+
+#tsResult { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+
+button.naip { background: #1565c0; }
+button.naip:hover { background: #0d47a1; }
+button.dem { background: #5d4037; }
+button.dem:hover { background: #4e342e; }
+#demDownloadBtn, #downloadBtn { background: #37474f; color: #eee; }
+#demDownloadBtn:hover, #downloadBtn:hover { background: #455a64; }
+
+#terrainPanel {
+  background: #1b3a2c;
+  border: 1px solid #5d4037;
+  border-radius: 8px;
+  padding: 10px;
+}
+#terrainPanel summary { cursor: pointer; font-weight: 700; font-size: 0.9rem; }
+#terrainPanel .control-group { margin-top: 10px; }
+#demResult { margin-top: 8px; font-size: 0.8rem; color: #c8e6c9; }
+
+button.wt { background: #f57f17; color: #1a1a1a; }
+button.wt:hover { background: #f9a825; }
+
+.hint { font-size: 0.78rem; color: #8aa890; }
+
+input[type="text"] {
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid #2e7d32;
+  background: #1b3a2c;
+  color: #e8f5e9;
+  font-size: 0.88rem;
+  width: 100%;
+}
+
+#watchtowerPanel {
+  background: #1b3a2c;
+  border: 1px solid #f57f17;
+  border-radius: 8px;
+  padding: 10px;
+}
+#watchtowerPanel summary { cursor: pointer; font-weight: 700; font-size: 0.9rem; }
+#watchtowerPanel .control-group { margin-top: 10px; }
+
+.monitor-card {
+  background: #11241c;
+  border: 1px solid #2e7d32;
+  border-radius: 8px;
+  padding: 10px;
+  margin-top: 8px;
+  font-size: 0.8rem;
+}
+.mon-head { display: flex; justify-content: space-between; align-items: center; }
+.badge {
+  color: white;
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.mon-meta { color: #a5d6a7; margin: 6px 0; line-height: 1.45; }
+.mon-actions { display: flex; gap: 6px; }
+.mon-actions button { flex: 1; padding: 5px; font-size: 0.74rem; background: #37474f; color: #eee; }
+.mon-actions button:hover { background: #455a64; }
+.mon-actions .del { background: #4e2424; }
+.mon-actions .del:hover { background: #6e2c2c; }
+
+.alert-item {
+  background: #11241c;
+  border-left: 4px solid #c62828;
+  border-radius: 4px;
+  padding: 8px;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+.alert-item.sev-low { border-left-color: #f9a825; }
+.alert-item.sev-moderate { border-left-color: #ef6c00; }
+.alert-item.sev-high { border-left-color: #d84315; }
+.alert-item.sev-critical { border-left-color: #c62828; }
+
+footer {
+  margin-top: auto;
+  font-size: 0.72rem;
+  color: #6b8f71;
+}
+footer a { color: #81c784; }
+
+#map { flex: 1; height: 100vh; }

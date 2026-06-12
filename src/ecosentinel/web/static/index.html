@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EcoSentinel 🌍</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="sidebar">
+    <h1>🌍 EcoSentinel</h1>
+    <p class="subtitle">Pan / zoom anywhere — or draw a shape (⬠ / ▢ tools on the map)
+    to clip imagery to an exact area.</p>
+
+    <div id="aoiBadge" style="display:none">
+      ✏️ Custom AOI shape active
+      <button id="downloadAoiBtn">⬇ geojson</button>
+      <button id="clearAoiBtn">remove</button>
+    </div>
+    <label class="upload-label">
+      ⬆ Load AOI from GeoJSON file
+      <input type="file" id="aoiUpload" accept=".geojson,.json" hidden>
+    </label>
+
+    <div class="control-group">
+      <label>Imagery From</label>
+      <input type="date" id="dateStart" value="2024-06-01">
+      <label>Imagery To</label>
+      <input type="date" id="dateEnd" value="2024-08-31">
+    </div>
+
+    <div class="control-group">
+      <label>Max Cloud Cover: <span id="cloudVal">20</span>%</label>
+      <input type="range" id="cloudMax" min="0" max="100" value="20">
+    </div>
+
+    <div class="control-group">
+      <label>Preview Resolution</label>
+      <select id="resolution">
+        <option value="10">10 m — sharpest, slowest</option>
+        <option value="20">20 m</option>
+        <option value="60" selected>60 m — balanced</option>
+        <option value="120">120 m — fastest</option>
+      </select>
+    </div>
+
+    <button id="searchBtn" class="primary">🔍 Search Scenes in View</button>
+
+    <div class="control-group">
+      <label>Time-lapse Step</label>
+      <select id="tlInterval">
+        <option value="month" selected>Monthly — one frame per month</option>
+        <option value="week">Weekly — one frame per week</option>
+        <option value="day">Daily — every available capture</option>
+      </select>
+      <span class="hint">Frames anchor to your "From" date: start Jan 15 →
+      monthly frames land on the 15th; start a Monday → weekly frames start Mondays.</span>
+    </div>
+    <button id="timelapseBtn" class="primary tl">🎬 Build Time-lapse</button>
+
+    <div id="status"></div>
+
+    <div class="control-group" id="timelapseControls" style="display:none">
+      <label>Time-lapse: <span id="frameLabel"></span></label>
+      <input type="range" id="frameSlider" min="0" max="0" value="0">
+      <div class="tl-buttons">
+        <button id="playBtn">▶ Play</button>
+        <button id="stopTlBtn">✖ Close</button>
+      </div>
+    </div>
+
+    <div id="sceneList"></div>
+
+    <button id="naipBtn" class="primary naip">🇺🇸 NAIP 1 m Aerial (US, zoom in first)</button>
+
+    <div class="control-group" id="overlayControls" style="display:none">
+      <label>Overlay Opacity: <span id="opacityVal">90</span>%</label>
+      <input type="range" id="opacity" min="0" max="100" value="90">
+      <button id="clearBtn">✖ Clear Imagery</button>
+      <button id="downloadBtn" style="display:none">⬇ Download GeoTIFF</button>
+    </div>
+
+    <details id="terrainPanel">
+      <summary>🏔️ Terrain / DEM</summary>
+      <div class="control-group">
+        <label>DEM Source</label>
+        <select id="demSource">
+          <option value="usgs1m" selected>USGS 1 m DEM (US)</option>
+          <option value="usgs3m">USGS 1/9″ — ~3 m (US, partial)</option>
+          <option value="usgs5m">USGS IFSAR 5 m (Alaska)</option>
+          <option value="usgs10m">USGS 1/3″ — ~10 m (US)</option>
+          <option value="usgs30m">USGS 1″ — ~30 m (US)</option>
+          <option value="usgs60m">USGS 2″ — ~60 m (Alaska)</option>
+          <option value="glo30">Copernicus GLO-30 — 30 m (global)</option>
+        </select>
+        <span class="hint">Finer DEMs need a closer zoom — the app will tell you
+        if the view is too big for the chosen resolution.</span>
+        <button id="elevBtn" class="primary dem">🗻 Elevation Map</button>
+        <button id="hillBtn" class="primary dem">⛰️ Hillshade</button>
+        <button id="demDownloadBtn">⬇ Download DEM GeoTIFF</button>
+      </div>
+      <div id="demResult"></div>
+    </details>
+
+    <details id="watchtowerPanel" open>
+      <summary>🛰️ Watchtower — autonomous monitoring</summary>
+      <p class="hint">Draw a shape, name it, set a threshold — EcoSentinel watches
+      every new satellite pass and alerts you when the area changes.</p>
+      <div class="control-group">
+        <input type="text" id="monName" placeholder="Monitor name (e.g. North Ridge Forest)" maxlength="80">
+        <label>Watch Index</label>
+        <select id="monIndex">
+          <option value="ndvi" selected>NDVI — vegetation health</option>
+          <option value="ndwi">NDWI — open water</option>
+          <option value="nbr">NBR — burn/moisture</option>
+          <option value="mndwi">MNDWI — water extent</option>
+        </select>
+        <label>Alert when index drops <span id="monThreshVal">15</span>% below baseline</label>
+        <input type="range" id="monThresh" min="5" max="60" value="15">
+        <input type="text" id="monEmail" placeholder="Alert email (optional — needs SMTP in .env)">
+        <input type="text" id="monWebhook" placeholder="Webhook URL (optional — Slack/Discord/Zapier)">
+        <button id="createMonBtn" class="primary wt">➕ Create Monitor from Current AOI</button>
+      </div>
+      <div id="monitorList"></div>
+      <div class="control-group">
+        <label>🚨 Alert Feed</label>
+        <div id="alertFeed"><span class="hint">No alerts yet.</span></div>
+      </div>
+    </details>
+
+    <details id="analysisPanel">
+      <summary>📊 Analysis Tools</summary>
+      <p class="hint">Satellites see wavelengths your eye can't. These tools turn that
+      into maps of vegetation health, water, burns, and change over time —
+      for whatever area you've drawn or framed.</p>
+      <div class="control-group">
+        <label>Spectral Index</label>
+        <select id="indexSel">
+          <option value="ndvi" selected>NDVI — vegetation health (most used)</option>
+          <option value="ndwi">NDWI — find open water</option>
+          <option value="evi">EVI — dense forest canopy detail</option>
+          <option value="savi">SAVI — vegetation in deserts/arid land</option>
+          <option value="nbr">NBR — wildfire burn severity</option>
+          <option value="mndwi">MNDWI — water detection in cities</option>
+        </select>
+        <button id="indexBtn" class="primary an">🌿 Index Map</button>
+        <span class="hint">Paints the index over the map: green = high, red = low.
+        If you've loaded a date from the scene list, it uses that exact scene;
+        otherwise it auto-picks the clearest in your date range.</span>
+        <button id="indexTifBtn">⬇ Index GeoTIFF (float32)</button>
+        <button id="timeseriesBtn" class="primary an">📈 Time Series (zonal stats)</button>
+        <span class="hint">Index statistics over your AOI for every available date
+        in the range — chart + CSV, ready for Excel/Python/R.</span>
+      </div>
+      <div class="control-group">
+        <label>Compare-to Period (the "before")</label>
+        <input type="date" id="beforeStart" value="2023-06-01">
+        <input type="date" id="beforeEnd" value="2023-08-31">
+        <button id="changeBtn" class="primary an">🔄 Change Map</button>
+        <span class="hint">Compares the period above against your sidebar dates.
+        Red = loss since then, green = gain. Finds clear-cuts, drought stress,
+        new construction, fire scars, recovery.</span>
+        <button id="changeTifBtn">⬇ Change GeoTIFF (float32)</button>
+        <button id="carbonBtn" class="primary an">🌳 Carbon Stats</button>
+        <span class="hint">Estimates biomass carbon for both periods (IPCC Tier-1,
+        forest-calibrated) and the CO₂ change between them. Screening-level —
+        trust the trend more than the exact tonnes.</span>
+      </div>
+      <div id="analysisResult"></div>
+      <div id="tsResult" style="display:none">
+        <svg id="tsChart" width="290" height="110"></svg>
+        <button id="tsCsvBtn">⬇ Download CSV</button>
+      </div>
+    </details>
+
+    <footer>
+      Sentinel-2 L2A · Element84 Earth Search ·
+      <a href="/docs" target="_blank">API docs</a>
+    </footer>
+  </div>
+
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
