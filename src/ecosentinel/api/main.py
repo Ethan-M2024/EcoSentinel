@@ -5,6 +5,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+import os
+
 from ..database import init_schema
 from .. import __version__
 from .routes.health import router as health_router
@@ -21,10 +23,20 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
+# Origins are allowlisted via ECOSENTINEL_CORS_ORIGINS (comma-separated).
+# Defaults to local dev only; wildcard "*" is never used with credentials.
+_cors_origins = [
+    o.strip()
+    for o in os.environ.get(
+        "ECOSENTINEL_CORS_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000"
+    ).split(",")
+    if o.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["*"],
+    allow_origins=_cors_origins,
+    allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
 

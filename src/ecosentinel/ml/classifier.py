@@ -124,7 +124,15 @@ class LandCoverClassifier:
             pickle.dump({"clf": self.clf, "le": self.le, "features": self.feature_names}, f)
 
     def load(self):
-        with open(self.model_path, "rb") as f:
+        # pickle.load executes arbitrary code on malicious files. Only load
+        # models from the trusted models_dir, never an attacker-supplied path.
+        path = Path(self.model_path).resolve()
+        models_dir = settings.models_dir.resolve()
+        if models_dir not in path.parents:
+            raise ValueError(
+                f"Refusing to load model outside trusted models_dir: {path}"
+            )
+        with open(path, "rb") as f:
             state = pickle.load(f)
         self.clf = state["clf"]
         self.le = state["le"]
